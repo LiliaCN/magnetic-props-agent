@@ -1,4 +1,13 @@
+# Secrets & OAuth tokens
 .env
+token*.json
+credentials.json
+
+# Python environment & cache
 .venv/
 __pycache__/
-papers/*.pdf
+*.py[cod]
+
+# Raw cached PDFs (from OneDrive, email, or web)
+papers/
+*.pdf

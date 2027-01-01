@@ -24,6 +24,29 @@ ManufacturingRoute = Literal[
     "lpbf",               # Laser Powder Bed Fusion (required AM route)
     "other",
 ]
+class PaperReviewAudit(BaseModel):
+    """Audit record for every retrieved paper—whether included, excluded, or flagged."""
+
+    doi: str
+    title: str
+    publication_year: int
+    source_database: Literal["openalex", "semantic_scholar", "arxiv", "crossref", "manual"]
+    inspection_scope: Literal["title_abstract_only", "full_text_pdf", "full_text_html", "tables_missing"] = Field(
+        ..., description="Exact portion of the article inspected by the agent"
+    )
+    decision: Literal["include", "exclude", "needs_human_review"] = Field(
+        ..., description="Screening or extraction verdict"
+    )
+    decision_rationale: str = Field(
+        ..., description="Concrete reason for inclusion/exclusion (e.g., 'Reports mu_r vs. cold-rolling % for 316L')"
+    )
+    uncertainties: list[str] = Field(
+        default_factory=list,
+        description="Ambiguities encountered (e.g., 'Units for Hc unclear', 'Phase fraction not quantified', 'Paywalled full text')",
+    )
+    confidence: Literal["high", "medium", "low"] = Field(
+        ..., description="Agent self-assessed confidence in the extracted data"
+    )
 
 class AlloyMagneticMeasurement(BaseModel):
     """Single validated magnetic measurement at a defined alloy, route, temperature, and frequency."""
