@@ -24,6 +24,25 @@ AUDIT_LOG_PATH = DATA_DIR / "audit_log.jsonl"
 
 DOI_REGEX = re.compile(r"\b(10\.\d{4,9}/[-._;()/:A-Za-z0-9]+)\b")
 
+import logging
+from pathlib import Path
+
+def configure_pypdf_audit_log(log_file: str = "logs/pypdf_audit.log") -> None:
+    Path(log_file).parent.mkdir(parents=True, exist_ok=True)
+
+    pypdf_logger = logging.getLogger("pypdf")
+    pypdf_logger.setLevel(logging.WARNING)
+    pypdf_logger.propagate = False  # Stops warnings from printing to your terminal
+
+    if not pypdf_logger.handlers:
+        handler = logging.FileHandler(log_file, encoding="utf-8")
+        handler.setLevel(logging.WARNING)
+        handler.setFormatter(
+            logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+        )
+        pypdf_logger.addHandler(handler)
+
+configure_pypdf_audit_log()
 
 def decode_mime_words(raw_value: str | None) -> str:
     if not raw_value:
@@ -38,10 +57,14 @@ def decode_mime_words(raw_value: str | None) -> str:
     return "".join(decoded)
 
 
-def sanitize_filename(name: str) -> str:
-    clean = re.sub(r'[<>:"/\\|?*]+', "_", name).strip()
-    return clean or "attachment.pdf"
+import re
 
+def sanitize_filename(name: str) -> str:
+    # Remove carriage returns, newlines, and tabs
+    name = re.sub(r"[\r\n\t]+", "", name)
+    # Replace characters forbidden on Windows
+    name = re.sub(r'[<>:"/\\|?*]', "_", name)
+    return name.strip()
 
 def extract_pdf_text_and_doi(pdf_path: Path) -> tuple[str, int, str | None, list[str]]:
     """Extracts embedded text across all PDF pages and searches for a canonical DOI."""

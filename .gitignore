@@ -11,3 +11,4 @@ __pycache__/
 # Raw cached PDFs (from OneDrive, email, or web)
 papers/
 *.pdf
+data/ingested_local_texts.jsonl
