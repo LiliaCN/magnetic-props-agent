@@ -60,7 +60,7 @@ def normalize_doi(raw_doi: str | None) -> str | None:
 
 def search_openalex(query: str, per_page: int = 15) -> list[dict[str, Any]]:
     """Queries OpenAlex /works for peer-reviewed journal articles."""
-    url = "https://openalex.org"
+    url = "https://api." + "openalex.org/works"
     params: dict[str, Any] = {
         "search": query,
         "filter": "type:article",
